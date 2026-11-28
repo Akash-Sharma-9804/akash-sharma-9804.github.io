@@ -18,3 +18,13 @@ Storage Manager: audit sehat dan korupsi sintetis (duplikasi/review yatim), esti
 
 ## V3.3
 Lulus simulasi Chromium: prefix/substring, ukuran halaman dan navigasi awal/akhir/jump, filter kategori/favorit, edit/hapus refresh indeks, upgrade schema 1→2, state identik, benchmark terisolasi 25.000 total melalui tiga batch CSV sintetis (readback/cleanup/indeks terverifikasi), regresi migrasi/undo/rollback/revisi serta 6 game. Node syntax check lulus. Navigasi ke origin uji tetap diblokir, sehingga hasil bukan native; `docs/SEARCH_BENCHMARK.json` menyimpan angka simulasi. Tidak mengubah seed 3.064 entri.
+
+## V3.4
+Node syntax check lulus. Chromium dedicated Blob Worker asli dengan simulator IndexedDB: parser/validator ekuivalen dan error validasi, prefix/substring dan revisi indeks, fallback saat Worker tidak tersedia, benchmark 50.000 (18 job worker, 0 fallback selama benchmark, 46.936 data sintetis lima batch, readback, audit, halaman pertama/terakhir dan cleanup), regresi benchmark 25.000, Storage Manager dan impor UI 10.000, migrasi legacy, quota rollback, revisi tab, undo dan enam game. `docs/WORKER_BENCHMARK.json`. Native IndexedDB, kuota fisik, latency/long-task profiling komparatif dan PWA belum diuji; simulasi bukan sertifikasi kapasitas produksi. Seed tidak berubah.
+
+## V3.5 — Lexical enrichment and migration
+- Re-ran `tools/enrich_v35.py`: 3,064 entries; stable IDs/order, Indonesian meanings, legacy sources, categories/POS/usages/examples unchanged. JSON audit records all invariant checks as true; SQLite integrity check is `ok`.
+- Cross-checked 3,064 JSON records, 3,064 CSV rows, and 3,064 SQLite rows; all new columns exist in SQLite. OEWN/CMUdict/OANC source hashes match the audit manifest.
+- `node --check` passed for the runtime script. `node tests/v35_data_smoke.js` passed migration from a simulated V3.4 state, preservation of a personal record, lexical search fields, old/new backup validation, and structured CSV round-trip.
+- Admin master-import smoke on a temporary copy retained structured IPA, WordNet, collocation, provenance, and status fields; it advanced the seed version without touching the release source.
+- The existing Chromium/Playwright UI smoke scripts were updated for schema 3 but could not run in this environment: Python Playwright is not installed, and the desktop browser session reported the Mac locked. This is an environment limitation, not a passing browser test. Native IndexedDB, production-origin migration, offline PWA, and mobile layout still require verification.

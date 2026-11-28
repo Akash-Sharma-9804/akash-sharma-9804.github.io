@@ -31,7 +31,22 @@ def master(index,candidate,apply):
   word=str(r.get('word','')).strip();meaning=str(r.get('meaning_id','')).strip();level=str(r.get('cefr','')).upper()
   if not word or not meaning or len(word)>150 or len(meaning)>300 or level and level not in ['A1','A2','B1','B2','C1','C2']:bad+=1;continue
   if norm(word) in known:dup+=1;continue
-  known.add(norm(word));w={k:str(r.get(k,'') or '')[:1000] for k in ['word','meaning_id','part_of_speech','category_id','category_en','category_idn','usage_en','definition_en','example_en','example_id','ipa','synonyms','antonyms','source']};w.update(word=word,meaning_id=meaning,id='VN-M-'+uuid.uuid4().hex,part_of_speech=w['part_of_speech'] or 'other',category_id=w['category_id'] or 'general',category_en=w['category_en'] or 'General English',category_idn=w['category_idn'] or 'Bahasa Inggris umum',source=w['source'] or 'Editorial candidate',source_status='provided_unverified',spelling_variants=[str(x)[:150] for x in r.get('spelling_variants',[])][:30] if isinstance(r.get('spelling_variants'),list) else [],cefr=level,introduced_version=ver);added.append(w)
+  known.add(norm(word));w={k:str(r.get(k,'') or '')[:1000] for k in ['word','meaning_id','part_of_speech','category_id','category_en','category_idn','usage_en','definition_en','example_en','example_id','ipa','synonyms','antonyms','source']};w.update(word=word,meaning_id=meaning,id='VN-M-'+uuid.uuid4().hex,part_of_speech=w['part_of_speech'] or 'other',category_id=w['category_id'] or 'general',category_en=w['category_en'] or 'General English',category_idn=w['category_idn'] or 'Bahasa Inggris umum',source=w['source'] or 'Editorial candidate',source_status='provided_unverified',spelling_variants=[str(x)[:150] for x in r.get('spelling_variants',[])][:30] if isinstance(r.get('spelling_variants'),list) else [],cefr=level,introduced_version=ver);
+  for k in ('ipa_us','ipa_uk'):
+   if isinstance(r.get(k),str):w[k]=r[k][:150]
+  for k in ('ipa_us_variants','synonyms_wn','antonyms_wn','word_family','collocations'):
+   v=r.get(k,[])
+   if isinstance(v,str):
+    try:v=json.loads(v)
+    except ValueError:v=[]
+   if isinstance(v,list):w[k]=v[:100]
+  for k in ('lexical_provenance','lexical_status'):
+   v=r.get(k,{})
+   if isinstance(v,str):
+    try:v=json.loads(v)
+    except ValueError:v={}
+   if isinstance(v,dict):w[k]=v
+  added.append(w)
  print(json.dumps({'existing':len(seed),'new':len(added),'duplicates':dup,'invalid':bad,'total':len(seed)+len(added),'applied':bool(apply and added)},indent=2))
  if not apply or not added:return
  # Update seed and revision; original IDs are never rewritten. Update cache version in same checkout.

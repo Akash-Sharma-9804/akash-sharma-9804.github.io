@@ -1,13 +1,43 @@
-# VocabNesia V3.3 — Learn. Play. Remember.
-Kamus dan platform pembelajaran kosakata Inggris–Indonesia independen. 3.064 entri bawaan, enam permainan, XP, level, streak, dan bulk import lokal. Buka https://vocabnesia.github.io/. Untuk pengujian lokal gunakan `python -m http.server 8000` dari folder proyek. Untuk PWA diperlukan HTTPS atau localhost.
+# VocabNesia V3.5 — Learn. Play. Remember.
 
-Bulk Import: Kamus / Tambah Kata / Data → Bulk Import. CSV, TSV, TXT, JSON, Excel, paste, preview dan undo. Cadangan JSON penuh berbeda dari bulk import (restore mengganti seluruh data). File diolah di browser. Data pengguna kini disimpan dalam IndexedDB. Migrasi otomatis dari localStorage lama tanpa menghapus salinan lama. Batas kuota perangkat tetap berlaku. Template Excel di `assets/vocabulary-template.xlsx`.
+Kamus dan platform belajar kosakata Inggris–Indonesia independen dengan 3.064 entri bawaan, enam permainan, progres lokal, pencarian berindeks, bulk import, dan data leksikal bersumber. Aplikasi tersedia di https://vocabnesia.github.io/.
 
-Dokumentasi: `docs/BULK_IMPORT.md`, `docs/BLUEPRINT.md`, `docs/BRAND_GUIDELINES.md`, `docs/QA.md`. Alat admin offline `tools/admin_import.py` (tidak auto-push). Master SQLite/CSV dan rujukan asli disimpan pada paket Drive; seed aplikasi memiliki label koleksi umum. Hak publikasi sumber dan ketepatan linguistik perlu validasi. Tidak ada API key atau backend.
+## Pengayaan leksikal V3.5
 
-Panduan migrasi dan skema: `docs/INDEXEDDB.md`. Sebelum upgrade ekspor JSON dari versi lama; setelah upgrade cek Data → Penyimpanan database. Uji native IndexedDB dan PWA di origin target masih diperlukan.
+Pipeline `python3 tools/enrich_v35.py` menambahkan pelafalan AS hasil konversi CMUdict, relasi Open English WordNet (OEWN) yang dapat dicocokkan tanpa ambiguitas, derivasi langsung, dan kolokasi OANC/Lingevo. Tiap entri menyimpan provenance dan status cakupan. Pipeline mempertahankan ID, arti Indonesia, progres, contoh, sumber asli, dan urutan 3.064 entri. Angka cakupan serta aturan pencocokan tercatat di `docs/LEXICAL_ENRICHMENT_AUDIT.json`.
 
-Storage Manager: Data → Penyimpanan database; estimasi kapasitas origin, izin persistensi, statistik, audit baca-saja, benchmark 10.000 pada database sementara dan ekspor laporan JSON. Lihat `docs/STORAGE_MANAGER.md` dan `docs/STORAGE_BENCHMARK.json`. Uji native masih diperlukan.
+| Data | Entri dengan hasil |
+|---|---:|
+| IPA AS, konversi CMUdict | 2.833 / 3.064 |
+| IPA UK | 0 / 3.064 |
+| Synset OEWN yang tidak ambigu | 936 / 3.064 |
+| Sinonim OEWN | 595 / 3.064 |
+| Antonim langsung OEWN | 122 / 3.064 |
+| Derivasi langsung OEWN | 428 / 3.064 |
+| Kolokasi OANC/Lingevo | 1.456 / 3.064 |
 
-## V3.3 — Indexed Search & Database Pagination
-Schema IndexedDB 2 menambahkan indeks sortKey, categorySort dan tokens (multiEntry). Kamus menawarkan pencarian awalan token, substring, ukuran halaman 12/24/48/96 dan lompat halaman. Hanya record halaman terpilih dibaca dari IndexedDB setelah pencarian key. Benchmark terisolasi 25.000 total kata tersedia di Data. Lihat `docs/INDEXED_SEARCH.md` dan `docs/SEARCH_BENCHMARK.json`. Hasil simulator bukan performa native; backup sebelum upgrade.
+Data kosong tetap ditandai statusnya; pipeline tidak memilih sense secara tebak-tebakan dan tidak menyimpulkan antonim. Data kolokasi berasal dari statistik korpus otomatis dan belum ditinjau editor.
+
+## Sumber dan atribusi
+
+- Open English WordNet edisi 2025: CC BY 4.0. Atribusikan Princeton WordNet dan Open English WordNet; lisensi disertakan di `sources/oewn/`.
+- CMUdict: BSD-3-Clause; notice lengkap disertakan di `sources/cmudict/LICENSE`. Bentuk IPA adalah hasil konversi deterministik dari ARPAbet CMUdict, bukan IPA asli dan bukan pelafalan UK.
+- Lingevo Word Partners dari Open American National Corpus: izin OANC mengizinkan redistribusi termasuk komersial dengan kredit kepada Lingevo dan OANC. Data diperoleh dari `https://lingevo.com/resources/`; pola POS/dependency otomatis, sehingga kolokasi perlu tinjauan editorial sebelum dipakai sebagai rekomendasi normatif.
+
+Project ZIP V3.5 menyertakan `sources/README.md`, license notices, dataset snapshot, pipeline, dan audit. Lihat `docs/LEXICAL_ENRICHMENT_AUDIT.json` untuk atribusi, hash file, metode, dan batasan. Sumber kata lama tetap berstatus seperti di data asal; pengayaan ini tidak memverifikasi ulang definisi, terjemahan, atau hak atas contoh yang sudah ada.
+
+## Data lokal dan kompatibilitas
+
+Data pengguna disimpan di IndexedDB pada perangkat ini; tidak ada akun, API key, atau backend. V3.5 menaikkan IndexedDB ke schema 3 untuk membangun ulang token pencarian dengan medan leksikal baru. Migrasi menambahkan medan baru pada ID dan lema yang cocok, tanpa menimpa arti, progres latihan, favorit, contoh, atau sumber pengguna. JSON cadangan V3.4 tetap dapat dipulihkan. Ekspor CSV dan bulk import mendukung medan leksikal terstruktur sebagai JSON dalam sel.
+
+Bulk import menerima CSV, TSV, TXT, JSON, Excel, dan teks tempel dengan preview, validasi, deduplikasi, riwayat, dan undo aman. Ekspor JSON penuh berbeda dari bulk import: pemulihan cadangan mengganti seluruh state setelah konfirmasi.
+
+## Proyek dan pemeriksaan
+
+- Blueprint: `docs/BLUEPRINT.md`
+- Audit data: `docs/LEXICAL_ENRICHMENT_AUDIT.json`
+- Pipeline pengayaan: `tools/enrich_v35.py`
+- Database master: `data/vocabulary.json`, `data/vocabulary.csv`, `data/vocabnesia.sqlite`
+- Panduan lokal: `docs/INDEXEDDB.md`, `docs/BULK_IMPORT.md`, `docs/WEB_WORKERS.md`, `docs/QA.md`
+
+Untuk membuka lokal, jalankan `python3 -m http.server 8000` dari folder proyek. Pengujian smoke memakai Chromium dan IndexedDB simulator; belum menggantikan uji native pada browser/perangkat nyata, kuota, dan penggunaan offline di origin produksi.

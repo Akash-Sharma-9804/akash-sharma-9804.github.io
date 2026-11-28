@@ -10,12 +10,12 @@
 ## Skema
 | Object store | Key | Value | Index |
 |---|---|---|---|
-| words | ID kosakata stabil | Kata, arti, kategori, definisi, metadata, personal, favorit | word, category, added |
+| words | ID kosakata stabil | Kata, arti, kategori, definisi, provenance leksikal, personal, favorit | word, category, added, sortKey, categorySort, tokens |
 | reviews | ID kosakata | attempts, correct, streak, due, last | due |
 | activity | tanggal lokal | attempts, correct, ids | — |
 | meta | state | versi, seedVersion, goal, importHistory, urutan ID, rev | — |
 
-Database master SQLite/CSV/JSON tetap di arsip Drive. Web memakai seed 3.064 entri untuk inisialisasi dan IndexedDB untuk data pengguna. Tidak ada backend atau akun. Tema masih disimpan dalam localStorage yang kecil.
+Database master SQLite/CSV/JSON disertakan dalam paket proyek dan arsip Drive. Web memakai seed 3.064 entri untuk inisialisasi dan IndexedDB untuk data pengguna. Tidak ada backend atau akun. Tema masih disimpan dalam localStorage yang kecil.
 
 ## Konsistensi dan pemulihan
 Satu transaksi readwrite untuk perubahan kosakata, review, aktivitas dan metadata. Snapshot dibandingkan dalam memori; hanya record yang berubah ditulis. UI menunggu hasil transaksi, bukan menjanjikan keberhasilan sebelum commit. Pada kegagalan transaksi, state dikembalikan ke snapshot terakhir yang diketahui berhasil. Revisi diperiksa di dalam transaksi untuk mencegah penimpaan oleh tab yang kedaluwarsa; muat ulang tab tersebut. Data rusak atau database tidak dapat diakses: mode hanya baca, ekspor cadangan yang dapat dipulihkan, tidak melakukan overwrite otomatis. Salinan localStorage lama dipertahankan. Simpan backup JSON teratur; IndexedDB bukan cloud backup dan dapat dihapus oleh browser/pengguna.
@@ -28,3 +28,6 @@ Storage Manager dan benchmark terisolasi tersedia di menu Data. Skema database u
 
 ## V3.3 — Schema 2
 Upgrade versionchange membangun `sortKey`, `categorySort`, `tokens` (multiEntry) dalam wrapper `words` dengan cursor, tanpa mengganti value/ID. Semua store lama dan indeks lama dipertahankan. Transaksi save membangun ulang field indeks hanya untuk record berubah. Prefix query menggunakan indeks; pagination membaca record halaman berdasarkan ID. Substring, startup, state games dan snapshot diff masih menggunakan memori. Lihat `docs/INDEXED_SEARCH.md`; benchmark 25.000 hanya hasil simulasi sampai pengujian native dilakukan.
+
+## V3.5 — Schema 3 and user-data migration
+On versionchange from schema 2 to 3, the application preserves the four object stores and each record key/value, then rebuilds `sortKey`, `categorySort`, and `tokens` from the V3.5 lexical fields. A V3.4 backup remains valid: its optional lexical properties are absent and are filled from the seed only when the same stable ID, normalized word, and part of speech match. Existing fields, user wording, meaning, examples, favorites, reviews, activity, goal, and import history are preserved. Nonmatching personal records do not receive master lexical relations. The seed version advances from 3 to 4; CSV exports encode structured fields as JSON cells and imports recognize those arrays/objects. Close other VocabNesia tabs before upgrade; keep a backup as a recovery copy.
