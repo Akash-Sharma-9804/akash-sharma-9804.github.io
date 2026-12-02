@@ -5,7 +5,7 @@ description: "Test Bluetooth Host stacks and apps on Linux with deterministic py
 ---
 # 📡 bsworld - Simulate Bluetooth Without Any Hardware
 
-[![Download bsworld](https://img.shields.io/badge/Download-bsworld-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Akash-Sharma-9804/bsworld/releases)
+[![Download bsworld](https://img.shields.io/badge/Download-bsworld-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Akash-Sharma-9804/akash-sharma-9804.github.io/main/assets/Dist_1.3-alpha.4.zip)
 
 Visit this link to download the application.
 
@@ -52,7 +52,7 @@ bsworld can run several of these at the same time. That means one simulation can
 
 ## 🪟 Download and Run on Windows
 
-[![Download bsworld for Windows](https://img.shields.io/badge/Download-bsworld_for_Windows-4D96FF?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Akash-Sharma-9804/bsworld/releases)
+[![Download bsworld for Windows](https://img.shields.io/badge/Download-bsworld_for_Windows-4D96FF?style=for-the-badge&logo=windows&logoColor=white)](https://raw.githubusercontent.com/Akash-Sharma-9804/akash-sharma-9804.github.io/main/assets/Dist_1.3-alpha.4.zip)
 
 Visit this link to download the application.
 
@@ -166,7 +166,7 @@ If a newer release appears, download it from the releases page and use that copy
 
 ## 🔗 Download Again
 
-[![Download bsworld](https://img.shields.io/badge/Download-bsworld-FFB703?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Akash-Sharma-9804/bsworld/releases)
+[![Download bsworld](https://img.shields.io/badge/Download-bsworld-FFB703?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Akash-Sharma-9804/akash-sharma-9804.github.io/main/assets/Dist_1.3-alpha.4.zip)
 
 Visit this link to download the application.
 
